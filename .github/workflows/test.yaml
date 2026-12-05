@@ -8,11 +8,11 @@ on:
 jobs:
   lint:
     name: Lint
-    uses: cloudoperators/common/.github/workflows/shared-go-lint.yaml@main
+    uses: cloudoperators/common/.github/workflows/shared-go-lint.yaml@9cb36139de44212c098042fa6a9a0b3e811b2b63
 
   unit:
     name: Unit tests
-    uses: cloudoperators/common/.github/workflows/shared-go-test.yaml@main
+    uses: cloudoperators/common/.github/workflows/shared-go-test.yaml@9cb36139de44212c098042fa6a9a0b3e811b2b63
     with:
       test-target: test
 

@@ -11,6 +11,6 @@ jobs:
     if: github.event.label.name == 'backlog'
     runs-on: ubuntu-latest
     steps:
-      - uses: cloudoperators/common/workflows/issue-project-sync@main
+      - uses: cloudoperators/common/workflows/issue-project-sync@9cb36139de44212c098042fa6a9a0b3e811b2b63
         with:
           GH_TOKEN: ${{ secrets.GH_PROJECT_TOKEN }}
