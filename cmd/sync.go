@@ -580,9 +580,79 @@ func buildIncomingKubeconfig(items []v1alpha1.ClusterKubeconfig) (*clientcmdapi.
 			}
 
 		}
+
+		// TODO(additionalAuthInfos): expand spec.additionalAuthInfos once the field lands in
+		// the Greenhouse API (cloudoperators/greenhouse#187). Replace this comment with:
+		//
+		//   if err := buildAdditionalAuthInfos(kubeconfig, &ckc); err != nil {
+		//       return nil, err
+		//   }
 	}
 
 	return kubeconfig, nil
+}
+
+// buildAdditionalAuthInfos expands spec.additionalAuthInfos into extra cluster/context/authinfo entries.
+// Each item shares the primary cluster's server and CA but overrides the OIDC credentials.
+// Entry names are: <primaryName><item.NameSuffix>.
+//
+// TODO(additionalAuthInfos): uncomment and wire in once cloudoperators/greenhouse#187 merges and
+// the Greenhouse API dependency is bumped past the version that adds AdditionalAuthInfos.
+//
+//nolint:unused,deadcode
+func buildAdditionalAuthInfos(kubeconfig *clientcmdapi.Config, ckc *v1alpha1.ClusterKubeconfig) error {
+	// Guard: field not yet present in Greenhouse API v0.19.x; remove this guard when bumping.
+	// if len(ckc.Spec.AdditionalAuthInfos) == 0 {
+	//     return nil
+	// }
+	//
+	// primaryClusterName := ""
+	// primaryCA := []byte(nil)
+	// primaryServer := ""
+	// if len(ckc.Spec.Kubeconfig.Clusters) > 0 {
+	//     primaryClusterName = ckc.Spec.Kubeconfig.Clusters[0].Name
+	//     primaryServer = ckc.Spec.Kubeconfig.Clusters[0].Cluster.Server
+	//     primaryCA = ckc.Spec.Kubeconfig.Clusters[0].Cluster.CertificateAuthorityData
+	// }
+	//
+	// primaryAuthInfoName := ""
+	// primaryContextName := primaryClusterName
+	// if len(ckc.Spec.Kubeconfig.Contexts) > 0 {
+	//     primaryContextName = ckc.Spec.Kubeconfig.Contexts[0].Name
+	// }
+	// if len(ckc.Spec.Kubeconfig.AuthInfo) > 0 {
+	//     primaryAuthInfoName = ckc.Spec.Kubeconfig.AuthInfo[0].Name
+	// }
+	//
+	// for _, item := range ckc.Spec.AdditionalAuthInfos {
+	//     clusterName := primaryClusterName + item.NameSuffix
+	//     contextName := primaryContextName + item.NameSuffix
+	//     authInfoName := primaryAuthInfoName + item.NameSuffix
+	//
+	//     kubeconfig.Clusters[clusterName] = &clientcmdapi.Cluster{
+	//         Server:                   primaryServer,
+	//         CertificateAuthorityData: primaryCA,
+	//     }
+	//     kubeconfig.Contexts[contextName] = &clientcmdapi.Context{
+	//         Cluster:  clusterName,
+	//         AuthInfo: authInfoName,
+	//     }
+	//     if strings.EqualFold(authType, "exec-plugin") && item.AuthProvider.Name == "oidc" {
+	//         kubeconfig.AuthInfos[authInfoName] = &clientcmdapi.AuthInfo{
+	//             Exec: &clientcmdapi.ExecConfig{
+	//                 APIVersion:      "client.authentication.k8s.io/v1",
+	//                 Command:         kubeloginPath,
+	//                 Args:            buildKubeloginArgs(item.AuthProvider.Config, kubeloginExtraArgs, kubeloginTokenCacheDir),
+	//                 InteractiveMode: clientcmdapi.IfAvailableExecInteractiveMode,
+	//             },
+	//         }
+	//     } else {
+	//         kubeconfig.AuthInfos[authInfoName] = &clientcmdapi.AuthInfo{
+	//             AuthProvider: &item.AuthProvider,
+	//         }
+	//     }
+	// }
+	return nil
 }
 
 func writeConfig(config *clientcmdapi.Config, filepath string) error {
